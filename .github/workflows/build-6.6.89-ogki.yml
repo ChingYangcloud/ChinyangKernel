@@ -159,8 +159,7 @@ jobs:
           sed -i '/^[[:space:]]*"protected_exports_list"/d; /kmi_symbol_list_strict_mode/d' ./common/BUILD.bazel 2>/dev/null || true
           rm -rf ./common/android/abi_gki_protected_exports_*
           sed -i "/stable_scmversion_cmd/s/-maybe-dirty//g" ./build/kernel/kleaf/impl/stamp.bzl 2>/dev/null || true
-          printf '#!/bin/sh\necho "%s"\n' "${TARGET_SCMVERSION}" > ./common/scripts/setlocalversion
-          chmod +x ./common/scripts/setlocalversion
+          sed -i "\$s|echo \"\$res\"|echo \"${TARGET_SCMVERSION}\"|" ./common/scripts/setlocalversion 2>/dev/null || true
 
           if [ -f ./common/scripts/mkcompile_h ]; then
             f=./common/scripts/mkcompile_h
