@@ -139,8 +139,11 @@ jobs:
                   break
               if line.startswith("+"):
                   adios_body.append(line[1:])
+          adios_src = "\n".join(adios_body) + "\n"
+          if os.environ.get("KERNEL_VERSION", "6.6") == "6.6":
+              adios_src = adios_src.replace("!!(q->limits.features & BLK_FEAT_ROTATIONAL)", "!blk_queue_nonrot(q)")
           with open("common/block/adios.c", "w", encoding="utf-8", newline="\n") as f:
-              f.write("\n".join(adios_body) + "\n")
+              f.write(adios_src)
 
           # Update common/block/Kconfig.iosched
           kconf_p = "common/block/Kconfig.iosched"
