@@ -154,6 +154,85 @@ jobs:
             echo "obj-y += hmbird_patch.o" >> ./common/drivers/misc/Makefile
           fi
 
+      - name: Integrate ADIOS I/O Scheduler
+        working-directory: ${{ env.KERNEL_ROOT }}
+        run: |
+          curl -fsSL "https://raw.githubusercontent.com/firelzrd/adios/main/patches/stable/0001-linux6.12.44-ADIOS-3.3.0.patch" -o "$GITHUB_WORKSPACE/adios.patch"
+          python3 - << 'PYADIOS'
+          import os, re
+          patch_path = os.environ["GITHUB_WORKSPACE"] + "/adios.patch"
+          with open(patch_path, "r", encoding="utf-8") as f:
+              txt = f.read()
+
+          # Extract block/adios.c directly from patch
+          m = re.search(r"diff --git a/block/adios\.c b/block/adios\.c.*?^@@.*?@@\n(.*)", txt, re.S | re.M)
+          assert m, "adios.c not found in patch"
+          adios_body = []
+          for line in m.group(1).splitlines():
+              if line.startswith("diff --git "):
+                  break
+              if line.startswith("+"):
+                  adios_body.append(line[1:])
+          with open("common/block/adios.c", "w", encoding="utf-8", newline="\n") as f:
+              f.write("\n".join(adios_body) + "\n")
+
+          # Update common/block/Kconfig.iosched
+          kconf_p = "common/block/Kconfig.iosched"
+          with open(kconf_p, "r", encoding="utf-8") as f:
+              kc = f.read()
+          if "CONFIG_MQ_IOSCHED_ADIOS" not in kc and "MQ_IOSCHED_ADIOS" not in kc:
+              addition = '''
+          config MQ_IOSCHED_ADIOS
+          	tristate "Adaptive Deadline I/O scheduler"
+          	default m
+          	help
+          	  The Adaptive Deadline I/O Scheduler (ADIOS) is a multi-queue I/O
+          	  scheduler with learning-based adaptive latency control.
+
+          config MQ_IOSCHED_DEFAULT_ADIOS
+          	bool "Enable ADIOS I/O scheduler as default MQ I/O scheduler"
+          	depends on MQ_IOSCHED_ADIOS=y
+          	default n
+          	help
+          	  Enable the ADIOS I/O scheduler as the default scheduler for MQ I/O.
+          '''
+              kc = kc.replace("config IOSCHED_BFQ", addition.lstrip("\n") + "\nconfig IOSCHED_BFQ", 1)
+              with open(kconf_p, "w", encoding="utf-8", newline="\n") as f:
+                  f.write(kc)
+
+          # Update common/block/Makefile
+          mk_p = "common/block/Makefile"
+          with open(mk_p, "r", encoding="utf-8") as f:
+              mk = f.read()
+          if "adios.o" not in mk:
+              mk = mk.replace("obj-$(CONFIG_MQ_IOSCHED_KYBER)\t+= kyber-iosched.o",
+                              "obj-$(CONFIG_MQ_IOSCHED_KYBER)\t+= kyber-iosched.o\nobj-$(CONFIG_MQ_IOSCHED_ADIOS)\t+= adios.o", 1)
+              with open(mk_p, "w", encoding="utf-8", newline="\n") as f:
+                  f.write(mk)
+
+          # Update common/block/elevator.c (supports both 6.6 2-arg and 6.12 1-arg elevator_find_get)
+          elv_p = "common/block/elevator.c"
+          with open(elv_p, "r", encoding="utf-8") as f:
+              elv = f.read()
+          if "CONFIG_MQ_IOSCHED_DEFAULT_ADIOS" not in elv:
+              if 'elevator_find_get(q, "mq-deadline")' in elv:
+                  elv = elv.replace(
+                      'return elevator_find_get(q, "mq-deadline");',
+                      '#ifdef CONFIG_MQ_IOSCHED_DEFAULT_ADIOS\n\treturn elevator_find_get(q, "adios");\n#else\n\treturn elevator_find_get(q, "mq-deadline");\n#endif',
+                      1
+                  )
+              elif 'elevator_find_get("mq-deadline")' in elv:
+                  elv = elv.replace(
+                      'return elevator_find_get("mq-deadline");',
+                      '#ifdef CONFIG_MQ_IOSCHED_DEFAULT_ADIOS\n\treturn elevator_find_get("adios");\n#else\n\treturn elevator_find_get("mq-deadline");\n#endif',
+                      1
+                  )
+              else:
+                  raise RuntimeError("elevator_find_get mq-deadline not found in elevator.c")
+              with open(elv_p, "w", encoding="utf-8", newline="\n") as f:
+                  f.write(elv)
+          PYADIOS
+
       - name: Configure Kernel & Exact Banner Alignment
         working-directory: ${{ env.KERNEL_ROOT }}
         run: |
@@ -164,6 +243,8 @@ jobs:
           CONFIG_KSU=y
           CONFIG_KSU_FULL_NAME_FORMAT="%TAG_NAME%-%COMMIT_SHA%-ChingyangKernel"
           CONFIG_KSU_MULTI_MANAGER_SUPPORT=y
+          CONFIG_MQ_IOSCHED_ADIOS=y
+          CONFIG_MQ_IOSCHED_DEFAULT_ADIOS=y
           EOF
           if grep -q "F2FS_FS_DEDUP" common/fs/f2fs/Kconfig; then
             echo "# CONFIG_F2FS_FS_DEDUP is not set" >> "$DEFCONFIG"
