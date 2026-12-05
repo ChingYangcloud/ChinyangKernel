@@ -245,11 +245,7 @@ jobs:
           sed -i '/^[[:space:]]*"protected_exports_list"/d; /kmi_symbol_list_strict_mode/d' ./common/BUILD.bazel 2>/dev/null || true
           rm -rf ./common/android/abi_gki_protected_exports_*
           if [ -f ./common/kernel/module/gki_module.c ]; then
-            cat > ./common/kernel/module/gki_module.c << 'GKIEOF'
-#include <linux/kernel.h>
-bool gki_is_module_protected_export(const char *name) { return false; }
-bool gki_is_module_unprotected_symbol(const char *name) { return true; }
-GKIEOF
+            printf '#include <linux/kernel.h>\nbool gki_is_module_protected_export(const char *name) { return false; }\nbool gki_is_module_unprotected_symbol(const char *name) { return true; }\n' > ./common/kernel/module/gki_module.c
           fi
           sed -i "/stable_scmversion_cmd/s/-maybe-dirty//g" ./build/kernel/kleaf/impl/stamp.bzl 2>/dev/null || true
           echo "-g7e1f3c083cc6-abogki467167594" > ./common/localversion-ogki
