@@ -134,6 +134,7 @@ jobs:
             fi
           fi
           patch -p1 --fuzz=3 < "$PATCH_FILE"
+          sed -i 's/bypass_orig_flow:$/bypass_orig_flow: ;/' fs/proc/task_mmu.c || true
           [ "$ZSWAP_ADDED" -eq 1 ] && sed -i '/^#include <linux\/zswap.h>$/d' mm/memory.c || true
           [ "$DMA_ADDED" -eq 1 ] && sed -i '/^#include <linux\/dma-buf.h>$/d' fs/proc/base.c || true
 
