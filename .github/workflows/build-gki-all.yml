@@ -36,6 +36,11 @@ on:
         required: false
         default: false
         type: boolean
+      disable_dynamic_task_struct:
+        description: "Disable GKI_DYNAMIC_TASK_STRUCT_SIZE (for older 6.6.118 stock)"
+        required: false
+        default: false
+        type: boolean
       ksu_variant:
         description: "KernelSU variant"
         required: false
@@ -270,6 +275,9 @@ jobs:
           fi
 
           sed -i 's/check_defconfig//' ./common/build.config.gki 2>/dev/null || true
+          if [ "${{ inputs.disable_dynamic_task_struct }}" = "true" ] && [ -f ./common/init/Kconfig.gki ]; then
+            sed -i '/select GKI_DYNAMIC_TASK_STRUCT_SIZE/d' ./common/init/Kconfig.gki
+          fi
           sed -i '/^[[:space:]]*"protected_exports_list"/d; /kmi_symbol_list_strict_mode/d' ./common/BUILD.bazel 2>/dev/null || true
           rm -rf ./common/android/abi_gki_protected_exports_*
           sed -i "/stable_scmversion_cmd/s/-maybe-dirty//g" ./build/kernel/kleaf/impl/stamp.bzl 2>/dev/null || true
