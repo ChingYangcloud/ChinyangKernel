@@ -309,7 +309,11 @@ jobs:
           git -C common diff arch/arm64/configs/gki_defconfig | grep '^+' | grep -v '^+++' | sed 's/^+//' > common/arch/arm64/configs/ksu.fragment || true
           git -C common checkout -- arch/arm64/configs/gki_defconfig
 
-          tools/bazel build --config=fast --lto=none \
+          EXTRA_BAZEL_FLAGS=""
+          if [ "${{ inputs.disable_dynamic_task_struct }}" = "true" ]; then
+            EXTRA_BAZEL_FLAGS="--nokmi_symbol_list_strict_mode"
+          fi
+          tools/bazel build --config=fast --lto=none $EXTRA_BAZEL_FLAGS \
             --action_env="KBUILD_BUILD_TIMESTAMP=${KBUILD_BUILD_TIMESTAMP}" \
             --action_env="KBUILD_BUILD_USER=${KBUILD_BUILD_USER}" \
             --action_env="KBUILD_BUILD_HOST=${KBUILD_BUILD_HOST}" \
