@@ -63,8 +63,8 @@ jobs:
       - name: Download Google Clang r510928
         run: |
           mkdir -p "$GITHUB_WORKSPACE/clang"
-          curl -fsSL "https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+archive/refs/heads/main/clang-r510928.tar.gz" -o "$GITHUB_WORKSPACE/clang.tar.gz" || \
-            curl -fsSL "https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+archive/refs/tags/android15-release/clang-r510928.tar.gz" -o "$GITHUB_WORKSPACE/clang.tar.gz"
+          curl -fsSL "https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+archive/refs/heads/main-kernel-build-2024/clang-r510928.tar.gz" -o "$GITHUB_WORKSPACE/clang.tar.gz" || \
+            curl -fsSL "https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+archive/refs/heads/android15-release/clang-r510928.tar.gz" -o "$GITHUB_WORKSPACE/clang.tar.gz"
           tar -xzf "$GITHUB_WORKSPACE/clang.tar.gz" -C "$GITHUB_WORKSPACE/clang"
           rm -f "$GITHUB_WORKSPACE/clang.tar.gz"
           "$GITHUB_WORKSPACE/clang/bin/clang" --version
