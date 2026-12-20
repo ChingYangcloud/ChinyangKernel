@@ -216,6 +216,8 @@ jobs:
           CONFIG_KSU_MULTI_MANAGER_SUPPORT=y
           CONFIG_MQ_IOSCHED_ADIOS=y
           CONFIG_MQ_IOSCHED_DEFAULT_ADIOS=y
+          CONFIG_DEFAULT_TCP_CONG="bbr"
+          CONFIG_NET_SCH_CAKE=y
           EOF
           if grep -q "F2FS_FS_DEDUP" common/fs/f2fs/Kconfig; then
             echo "# CONFIG_F2FS_FS_DEDUP is not set" >> "$DEFCONFIG"
