@@ -223,12 +223,12 @@ jobs:
           CONFIG_DEFAULT_FQ=y
           CONFIG_NET_SCH_FQ=y
           CONFIG_NET_SCH_CAKE=y
-          # CONFIG_MODVERSIONS is not set
-          # CONFIG_MODULE_SIG is not set
-          # CONFIG_MODULE_SIG_ALL is not set
+          CONFIG_MODVERSIONS=y
+          CONFIG_MODULE_SIG=y
+          CONFIG_MODULE_SIG_ALL=y
+          CONFIG_MODULE_SIG_PROTECT=y
           # CONFIG_MODULE_SIG_FORCE is not set
-          # CONFIG_MODULE_SIG_PROTECT is not set
-          CONFIG_MODULE_FORCE_LOAD=y
+          # CONFIG_MODULE_FORCE_LOAD is not set
           EOF
           if grep -q "F2FS_FS_DEDUP" common/fs/f2fs/Kconfig; then
             echo "# CONFIG_F2FS_FS_DEDUP is not set" >> "$DEFCONFIG"
@@ -274,7 +274,7 @@ jobs:
             perl -pi -e "s{\bUTS_VERSION\b}{\"#1 SMP PREEMPT ${KBUILD_BUILD_TIMESTAMP}\"}" ./common/init/version-timestamp.c
           fi
 
-      - name: Build Kernel (LTO=thin, exact stock banner)
+      - name: Build Kernel (LTO=none, exact stock banner)
         working-directory: ${{ env.KERNEL_ROOT }}
         run: |
           set -o pipefail
@@ -286,7 +286,7 @@ jobs:
           git -C common checkout -- arch/arm64/configs/gki_defconfig
 
           if [ "$(swapon --show | wc -l)" -eq 0 ]; then sudo fallocate -l 8G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile || true; fi
-          tools/bazel build --lto=thin \
+          tools/bazel build --config=fast --lto=none \
             --action_env="KBUILD_BUILD_TIMESTAMP=${KBUILD_BUILD_TIMESTAMP}" \
             --action_env="KBUILD_BUILD_USER=${KBUILD_BUILD_USER}" \
             --action_env="KBUILD_BUILD_HOST=${KBUILD_BUILD_HOST}" \
