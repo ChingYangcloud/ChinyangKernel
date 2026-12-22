@@ -157,6 +157,21 @@ jobs:
               open("block/elevator.c", "w", encoding="utf-8", newline="\n").write(elv)
           PYADIOS
 
+      - name: Integrate Unicode Zero-Width Bypass Fix
+        run: |
+          curl -fsSL "https://raw.githubusercontent.com/ITxiao6666/Unicode_bypass_Fix/main/unicode-bypass_fix_5.10-6.12%E9%80%9A%E7%94%A8.patch" -o "$GITHUB_WORKSPACE/unicode_bypass_fix.patch"
+          cd "$GITHUB_WORKSPACE/common"
+          if patch -p1 --dry-run -R -s -f < "$GITHUB_WORKSPACE/unicode_bypass_fix.patch" >/dev/null 2>&1; then
+            echo "Unicode bypass fix already applied in kernel tree, skipping."
+          elif patch -p1 --dry-run -s -f < "$GITHUB_WORKSPACE/unicode_bypass_fix.patch" >/dev/null 2>&1; then
+            patch -p1 < "$GITHUB_WORKSPACE/unicode_bypass_fix.patch"
+            echo "Applied unicode-bypass_fix_5.10-6.12通用.patch cleanly."
+          else
+            echo "Warning: patch did not apply cleanly (printing dry-run):"
+            patch -p1 --dry-run < "$GITHUB_WORKSPACE/unicode_bypass_fix.patch" || true
+            echo "Skipping non-matching Unicode patch to avoid corrupting kernel tree."
+          fi
+
       - name: Configure & Build OnePlusOSS Kernel (native make, no TRIM_UNUSED_KSYMS)
         working-directory: ${{ github.workspace }}/common
         run: |
