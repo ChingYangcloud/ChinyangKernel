@@ -336,6 +336,7 @@ jobs:
           with open(ak_sh, "r", encoding="utf-8") as f:
               txt = f.read()
           txt = (txt
+              .replace("__BUILD_TIMESTAMP__", str(int(__import__("time").time())))
               .replace("__EXP_IMAGE__", sha256_file(os.path.join(src, "Image")))
               .replace("__EXP_CORE__", sha256_file(os.path.join(src, "tools/ak3-core.sh")))
               .replace("__EXP_BOOT__", sha256_file(os.path.join(src, "tools/magiskboot")))
