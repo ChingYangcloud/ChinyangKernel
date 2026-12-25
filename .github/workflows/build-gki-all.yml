@@ -369,6 +369,9 @@ jobs:
             sed -i "s/6\.6/${KERNEL_VERSION}/g" "$GITHUB_WORKSPACE/AnyKernel3/anykernel.sh"
             sed -i "s/Android 15/Android 16/g" "$GITHUB_WORKSPACE/AnyKernel3/anykernel.sh"
           fi
+          if [ "${{ inputs.enable_hmbird }}" != "true" ]; then
+            sed -i 's/OnePlus OGKI \/ 凤驰调度器 (sched_assist)/标准 GKI \/ 原厂调度器保留/g; s/OnePlus OGKI \/ Fengchi Scheduler (sched_assist)/Standard GKI \/ Stock Scheduler Preserved/g' "$GITHUB_WORKSPACE/AnyKernel3/anykernel.sh"
+          fi
           python3 - << 'PYEOF'
           import hashlib, os, time, zipfile
           src = os.path.abspath(os.environ["GITHUB_WORKSPACE"] + "/AnyKernel3")
