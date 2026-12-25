@@ -111,6 +111,21 @@ jobs:
           curl -LSs https://github.com/vc-teahouse/Baseband-guard/raw/main/setup.sh | bash
           sed -i '/^config LSM$/,/^help$/{ /^[[:space:]]*default/ { /baseband_guard/! s/selinux/selinux,baseband_guard/ } }' common/security/Kconfig
 
+      - name: Integrate Unicode Zero-Width Bypass Fix
+        working-directory: ${{ env.KERNEL_ROOT }}/common
+        run: |
+          curl -fsSL "https://raw.githubusercontent.com/ITxiao6666/Unicode_bypass_Fix/main/unicode-bypass_fix_5.10-6.12%E9%80%9A%E7%94%A8.patch" -o "$GITHUB_WORKSPACE/unicode_bypass_fix.patch"
+          if patch -p1 --dry-run -R -s -f < "$GITHUB_WORKSPACE/unicode_bypass_fix.patch" >/dev/null 2>&1; then
+            echo "Unicode bypass fix already applied in kernel tree, skipping."
+          elif patch -p1 --dry-run -s -f < "$GITHUB_WORKSPACE/unicode_bypass_fix.patch" >/dev/null 2>&1; then
+            patch -p1 < "$GITHUB_WORKSPACE/unicode_bypass_fix.patch"
+            echo "Applied unicode-bypass_fix_5.10-6.12通用.patch cleanly."
+          else
+            echo "::warning::Unicode bypass fix patch did not apply cleanly on this tree; dry-run output:"
+            patch -p1 --dry-run < "$GITHUB_WORKSPACE/unicode_bypass_fix.patch" || true
+            echo "Skipping non-matching Unicode patch to avoid corrupting kernel tree."
+          fi
+
       - name: Configure Xiaomi GKI 4K & Banner Alignment
         working-directory: ${{ env.KERNEL_ROOT }}
         run: |
