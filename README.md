@@ -63,6 +63,10 @@ Thanks as well to these open-source projects and developers:
 * [Baseband-guard](https://github.com/vc-teahouse/Baseband-guard) by @vc-teahouse - Kernel baseband LSM security layer
 * [ADIOS](https://github.com/firelzrd/adios) by @firelzrd - Adaptive Deadline I/O Scheduler
 * [AnyKernel3](https://github.com/osm0sis/AnyKernel3) by @osm0sis - Standard dynamic kernel flashing framework
+* [AnyKernel3 (gki-2.0)](https://github.com/WildKernels/AnyKernel3) by WildKernels - CI packaging template
+* [Unicode_bypass_Fix](https://github.com/ITxiao6666/Unicode_bypass_Fix) by @ITxiao6666 - Unicode bypass kernel patch
+* [hmbird_patch.c](https://github.com/realthotboyshit/GKI_KernelSU_SUSFS) - `HMBIRD_OGKI -> HMBIRD_GKI` compatibility patch
+* [susfs4ksu (mirror)](https://github.com/ShirkNeko/susfs4ksu) by @ShirkNeko - SuSFS fallback mirror
 
 ---
 
@@ -86,6 +90,10 @@ Thanks as well to these open-source projects and developers:
 ### ⚖️ Disclaimer
 
 This project is intended solely for Linux kernel research and technical learning. Ensure you understand basic unbrick procedures before flashing; you assume all risks associated with modifying your device.
+
+### 📜 Open-Source Compliance
+
+Distributed under **GPL-2.0** — see [LICENSE](./LICENSE), [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md), [COMPLIANCE.md](./COMPLIANCE.md) (GPLv2 written offer & `anykernel.sh` network/privacy disclosure), and [SECURITY.md](./SECURITY.md).
 
 ---
 
@@ -140,6 +148,10 @@ This project is intended solely for Linux kernel research and technical learning
 * [Baseband-guard](https://github.com/vc-teahouse/Baseband-guard) by @vc-teahouse - 内核基带 LSM 安全防护层
 * [ADIOS](https://github.com/firelzrd/adios) by @firelzrd - 高并发自适应 I/O 调度器
 * [AnyKernel3](https://github.com/osm0sis/AnyKernel3) by @osm0sis - 业界标准的动态内核刷写框架
+* [AnyKernel3 (gki-2.0)](https://github.com/WildKernels/AnyKernel3) by WildKernels - CI 打包模板
+* [Unicode_bypass_Fix](https://github.com/ITxiao6666/Unicode_bypass_Fix) by @ITxiao6666 - Unicode 绕过修复补丁
+* [hmbird_patch.c](https://github.com/realthotboyshit/GKI_KernelSU_SUSFS) - `HMBIRD_OGKI -> HMBIRD_GKI` 兼容补丁
+* [susfs4ksu (镜像)](https://github.com/ShirkNeko/susfs4ksu) by @ShirkNeko - SuSFS 备用镜像
 
 ---
 
@@ -163,3 +175,7 @@ This project is intended solely for Linux kernel research and technical learning
 ### ⚖️ 免责声明
 
 本项目仅供 Linux 内核技术研究与学习交流。请确保具备基本救砖常识，由刷机产生的一切风险请自行承担。
+
+### 📜 开源合规性
+
+本项目遵循 **GPL-2.0** 协议发布，详见 [LICENSE](./LICENSE)、[THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md)、[COMPLIANCE.md](./COMPLIANCE.md)（含 GPLv2 书面源码承诺与 `anykernel.sh` 网络隐私披露）及 [SECURITY.md](./SECURITY.md)。
